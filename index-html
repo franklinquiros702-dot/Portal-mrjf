@@ -1,1 +1,329 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Portal de Clientes - Mr. J FULL SERVICE</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-100 text-slate-800 min-h-screen font-sans">
+
+  <header class="bg-slate-900 text-white shadow-md">
+    <div class="max-w-5xl mx-auto px-4 py-4 flex flex-wrap items-center justify-between gap-3">
+      <div>
+        <h1 class="text-xl font-bold tracking-wide">Mr. J FULL SERVICE</h1>
+        <p class="text-xs text-slate-300">Transporte Colegial &amp; Privado • Panamá</p>
+      </div>
+      <div class="flex items-center gap-2">
+        <a href="https://wa.me/50762025031?text=Hola%20Mr.%20J%20FULL%20SERVICE,%20tengo%20una%20consulta%20sobre%20mi%20portal."
+           target="_blank"
+           class="bg-green-600 hover:bg-green-500 text-white text-xs font-semibold px-3 py-2 rounded-lg transition">
+          WhatsApp: 6202-5031
+        </a>
+        <button id="toggleAdminBtn"
+                class="bg-amber-500 hover:bg-amber-400 text-slate-900 text-xs font-bold px-3 py-2 rounded-lg transition">
+          Vista Administrador
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-5xl mx-auto px-4 py-6">
+
+    <section id="loginSection" class="max-w-md mx-auto bg-white rounded-2xl shadow-lg p-6 mt-6">
+      <h2 class="text-xl font-bold text-slate-900 mb-1">Portal de Acudientes</h2>
+      <p class="text-sm text-slate-500 mb-5">Ingresa tu código de estudiante para ver tu contrato y estado de pagos.</p>
+
+      <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Código de Estudiante</label>
+      <input id="codeInput" type="text" placeholder="Ej: MRJ-101"
+             class="w-full border border-slate-300 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500 mb-3 uppercase" />
+      <button id="loginBtn"
+              class="w-full bg-slate-900 hover:bg-slate-800 text-white font-semibold py-2.5 rounded-lg text-sm transition mb-2">
+        Ingresar al Portal
+      </button>
+      <button id="demoBtn"
+              class="w-full bg-amber-100 hover:bg-amber-200 text-amber-900 font-semibold py-2 rounded-lg text-xs transition">
+        Acceso Demo (Código: MRJ-101)
+      </button>
+      <p id="loginError" class="text-red-600 text-xs mt-3 hidden">Código no encontrado. Verifica con Mr. J FULL SERVICE al 6202-5031.</p>
+    </section>
+
+    <section id="clientSection" class="hidden space-y-6">
+      <div class="bg-white rounded-2xl shadow p-5 flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <span class="text-xs font-semibold bg-slate-100 text-slate-600 px-2 py-1 rounded" id="cCode"></span>
+          <h2 class="text-xl font-bold text-slate-900 mt-1" id="cStudent"></h2>
+          <p class="text-sm text-slate-500">Acudiente: <span id="cParent" class="font-medium text-slate-700"></span> • Mensualidad: <span id="cFee" class="font-bold text-slate-900"></span></p>
+        </div>
+        <button id="logoutBtn" class="text-xs text-red-600 hover:underline font-semibold">Cerrar sesión</button>
+      </div>
+
+      <div class="bg-white rounded-2xl shadow p-5">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <h3 class="text-lg font-bold text-slate-900">Contrato de Transporte Colegial</h3>
+          <span id="contractBadge" class="text-xs font-bold px-3 py-1 rounded-full"></span>
+        </div>
+        <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 text-xs text-slate-700 space-y-2 max-h-48 overflow-y-auto mb-4 leading-relaxed">
+          <p><strong>1. Objeto del servicio:</strong> Mr. J FULL SERVICE se compromete a brindar transporte escolar seguro y puntual desde el domicilio acordado hasta el centro educativo y viceversa durante el año lectivo (Marzo a Diciembre).</p>
+          <p><strong>2. Pagos:</strong> La mensualidad acordada se cancela los primeros 5 días de cada mes por Yappy, ACH o efectivo. El atraso genera recargo según acuerdo.</p>
+          <p><strong>3. Normas de seguridad:</strong> El estudiante deberá permanecer sentado con el cinturón de seguridad puesto y mantener buena conducta dentro del vehículo.</p>
+          <p><strong>4. Contacto y soporte:</strong> Cualquier cambio de ruta o aviso de ausencia debe notificarse al WhatsApp oficial <strong>6202-5031</strong>.</p>
+        </div>
+        <div id="signBox" class="flex flex-wrap gap-2 items-center">
+          <input id="signatureInput" type="text" placeholder="Escribe tu nombre completo para firmar"
+                 class="flex-1 min-w-[200px] border border-slate-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-amber-500" />
+          <button id="signBtn"
+                  class="bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold px-4 py-2 rounded-lg transition">
+            Firmar Contrato y Enviar por WhatsApp
+          </button>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-2xl shadow p-5">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <h3 class="text-lg font-bold text-slate-900">Estado de Cuenta (Marzo – Diciembre)</h3>
+          <span class="text-xs text-slate-500">Reporta tu pago y notifícalo al 6202-5031</span>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm text-left border-collapse">
+            <thead>
+              <tr class="border-b border-slate-200 text-xs uppercase text-slate-500">
+                <th class="py-2 pr-3">Mes</th>
+                <th class="py-2 pr-3">Monto</th>
+                <th class="py-2 pr-3">Estado</th>
+                <th class="py-2 pr-3">Referencia</th>
+                <th class="py-2">Acción</th>
+              </tr>
+            </thead>
+            <tbody id="paymentsBody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="adminSection" class="hidden space-y-6">
+      <div class="bg-white rounded-2xl shadow p-5">
+        <h2 class="text-xl font-bold text-slate-900 mb-1">Panel de Administración — Mr. J FULL SERVICE</h2>
+        <p class="text-xs text-slate-500 mb-4">Administra códigos de estudiantes y aprueba pagos. Los cambios se guardan en este navegador.</p>
+        <div class="grid grid-cols-1 sm:grid-cols-4 gap-2">
+          <input id="newCode" type="text" placeholder="Código (ej: MRJ-102)" class="border rounded-lg px-3 py-2 text-sm uppercase" />
+          <input id="newStudent" type="text" placeholder="Nombre del estudiante" class="border rounded-lg px-3 py-2 text-sm" />
+          <input id="newParent" type="text" placeholder="Acudiente" class="border rounded-lg px-3 py-2 text-sm" />
+          <input id="newFee" type="number" placeholder="Mensualidad ($)" class="border rounded-lg px-3 py-2 text-sm" />
+        </div>
+        <button id="addStudentBtn" class="mt-3 bg-amber-500 hover:bg-amber-400 text-slate-900 font-bold text-xs px-4 py-2 rounded-lg">
+          + Agregar Estudiante
+        </button>
+      </div>
+      <div id="adminList" class="space-y-4"></div>
+    </section>
+
+  </main>
+
+  <script>
+    const WHATSAPP_NUMBER = "50762025031";
+    const MONTHS = ["Marzo","Abril","Mayo","Junio","Julio","Agosto","Septiembre","Octubre","Noviembre","Diciembre"];
+
+    const defaultData = {
+      "MRJ-101": {
+        code: "MRJ-101",
+        student: "Estudiante Demo",
+        parent: "Acudiente Demo",
+        fee: 65,
+        signed: false,
+        signedBy: "",
+        signedDate: "",
+        payments: MONTHS.map((m, i) => ({
+          month: m,
+          status: i < 2 ? "Pagado" : "Pendiente",
+          ref: i < 2 ? "YAPPY-00" + (i + 1) : ""
+        }))
+      }
+    };
+
+    let db = JSON.parse(localStorage.getItem("mrj_portal_db")) || defaultData;
+    let currentCode = null;
+    let isAdmin = false;
+
+    function saveDB() {
+      localStorage.setItem("mrj_portal_db", JSON.stringify(db));
+    }
+
+    function openWhatsApp(text) {
+      const url = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(text)}`;
+      window.open(url, "_blank");
+    }
+
+    const loginSection = document.getElementById("loginSection");
+    const clientSection = document.getElementById("clientSection");
+    const adminSection = document.getElementById("adminSection");
+    const toggleAdminBtn = document.getElementById("toggleAdminBtn");
+
+    function renderClient() {
+      const s = db[currentCode];
+      if (!s) return;
+      document.getElementById("cCode").textContent = s.code;
+      document.getElementById("cStudent").textContent = s.student;
+      document.getElementById("cParent").textContent = s.parent;
+      document.getElementById("cFee").textContent = `$${s.fee}.00`;
+
+      const badge = document.getElementById("contractBadge");
+      const signBox = document.getElementById("signBox");
+      if (s.signed) {
+        badge.textContent = `Firmado por ${s.signedBy} (${s.signedDate})`;
+        badge.className = "text-xs font-bold px-3 py-1 rounded-full bg-green-100 text-green-800";
+        signBox.classList.add("hidden");
+      } else {
+        badge.textContent = "Pendiente de Firma";
+        badge.className = "text-xs font-bold px-3 py-1 rounded-full bg-amber-100 text-amber-800";
+        signBox.classList.remove("hidden");
+      }
+
+      const tbody = document.getElementById("paymentsBody");
+      tbody.innerHTML = "";
+      s.payments.forEach((p, idx) => {
+        const statusClass =
+          p.status === "Pagado" ? "bg-green-100 text-green-800" :
+          p.status === "En revisión" ? "bg-blue-100 text-blue-800" :
+          "bg-amber-100 text-amber-800";
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td class="py-2.5 pr-3 font-medium">${p.month}</td>
+          <td class="py-2.5 pr-3">$${s.fee}.00</td>
+          <td class="py-2.5 pr-3"><span class="text-xs font-semibold px-2 py-0.5 rounded-full ${statusClass}">${p.status}</span></td>
+          <td class="py-2.5 pr-3 text-xs text-slate-500">${p.ref || "—"}</td>
+          <td class="py-2.5">
+            ${p.status !== "Pagado" ? `<button onclick="reportPayment(${idx})" class="text-xs bg-slate-900 hover:bg-slate-700 text-white px-2.5 py-1 rounded-md">Reportar pago</button>` : `<span class="text-xs text-green-700 font-semibold">✓ Listo</span>`}
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    window.reportPayment = function(idx) {
+      const s = db[currentCode];
+      const p = s.payments[idx];
+      const ref = prompt(`Ingresa el # de referencia o comprobante (Yappy / ACH / Efectivo) para ${p.month}:`);
+      if (!ref) return;
+      p.status = "En revisión";
+      p.ref = ref.trim();
+      saveDB();
+      renderClient();
+      openWhatsApp(`Hola Mr. J FULL SERVICE, reporto pago del estudiante ${s.student} (${s.code}).\nMes: ${p.month}\nMonto: $${s.fee}.00\nReferencia: ${p.ref}`);
+    };
+
+    document.getElementById("signBtn").onclick = () => {
+      const name = document.getElementById("signatureInput").value.trim();
+      if (!name) return alert("Por favor escribe tu nombre completo para firmar.");
+      const s = db[currentCode];
+      s.signed = true;
+      s.signedBy = name;
+      s.signedDate = new Date().toLocaleDateString("es-PA");
+      saveDB();
+      renderClient();
+      openWhatsApp(`Hola Mr. J FULL SERVICE, acabo de firmar el contrato de transporte colegial.\nEstudiante: ${s.student} (${s.code})\nFirmado por: ${s.signedBy}\nFecha: ${s.signedDate}`);
+    };
+
+    document.getElementById("loginBtn").onclick = () => {
+      const code = document.getElementById("codeInput").value.trim().toUpperCase();
+      if (db[code]) {
+        currentCode = code;
+        document.getElementById("loginError").classList.add("hidden");
+        loginSection.classList.add("hidden");
+        adminSection.classList.add("hidden");
+        clientSection.classList.remove("hidden");
+        renderClient();
+      } else {
+        document.getElementById("loginError").classList.remove("hidden");
+      }
+    };
+
+    document.getElementById("demoBtn").onclick = () => {
+      document.getElementById("codeInput").value = "MRJ-101";
+      document.getElementById("loginBtn").click();
+    };
+
+    document.getElementById("logoutBtn").onclick = () => {
+      currentCode = null;
+      clientSection.classList.add("hidden");
+      loginSection.classList.remove("hidden");
+    };
+
+    function renderAdmin() {
+      const container = document.getElementById("adminList");
+      container.innerHTML = "";
+      Object.values(db).forEach(s => {
+        const card = document.createElement("div");
+        card.className = "bg-white rounded-2xl shadow p-4";
+        card.innerHTML = `
+          <div class="flex flex-wrap justify-between items-center mb-2">
+            <div>
+              <span class="text-xs font-bold bg-slate-100 px-2 py-0.5 rounded">${s.code}</span>
+              <span class="font-bold text-slate-900 ml-1">${s.student}</span>
+              <span class="text-xs text-slate-500 ml-1">(${s.parent}) — $${s.fee}/mes</span>
+            </div>
+            <span class="text-xs font-semibold ${s.signed ? 'text-green-700' : 'text-amber-700'}">
+              ${s.signed ? 'Contrato firmado' : 'Sin firmar'}
+            </span>
+          </div>
+          <div class="flex flex-wrap gap-1.5 mt-2">
+            ${s.payments.map((p, i) => `
+              <button onclick="togglePaid('${s.code}', ${i})"
+                class="text-[11px] px-2 py-1 rounded border ${p.status === 'Pagado' ? 'bg-green-100 border-green-300 text-green-900 font-semibold' : p.status === 'En revisión' ? 'bg-blue-100 border-blue-300 text-blue-900 font-semibold' : 'bg-slate-50 border-slate-200 text-slate-600'}">
+                ${p.month}: ${p.status}
+              </button>
+            `).join("")}
+          </div>
+        `;
+        container.appendChild(card);
+      });
+    }
+
+    window.togglePaid = function(code, idx) {
+      const p = db[code].payments[idx];
+      p.status = p.status === "Pagado" ? "Pendiente" : "Pagado";
+      saveDB();
+      renderAdmin();
+    };
+
+    document.getElementById("addStudentBtn").onclick = () => {
+      const code = document.getElementById("newCode").value.trim().toUpperCase();
+      const student = document.getElementById("newStudent").value.trim();
+      const parent = document.getElementById("newParent").value.trim();
+      const fee = Number(document.getElementById("newFee").value) || 65;
+      if (!code || !student || !parent) return alert("Completa código, estudiante y acudiente.");
+      db[code] = {
+        code, student, parent, fee, signed: false, signedBy: "", signedDate: "",
+        payments: MONTHS.map(m => ({ month: m, status: "Pendiente", ref: "" }))
+      };
+      saveDB();
+      renderAdmin();
+      document.getElementById("newCode").value = "";
+      document.getElementById("newStudent").value = "";
+      document.getElementById("newParent").value = "";
+      document.getElementById("newFee").value = "";
+    };
+
+    toggleAdminBtn.onclick = () => {
+      isAdmin = !isAdmin;
+      if (isAdmin) {
+        loginSection.classList.add("hidden");
+        clientSection.classList.add("hidden");
+        adminSection.classList.remove("hidden");
+        toggleAdminBtn.textContent = "Volver a Vista Cliente";
+        renderAdmin();
+      } else {
+        adminSection.classList.add("hidden");
+        toggleAdminBtn.textContent = "Vista Administrador";
+        if (currentCode) {
+          clientSection.classList.remove("hidden");
+          renderClient();
+        } else {
+          loginSection.classList.remove("hidden");
+        }
+      }
+    };
+  </script>
+</body>
+</html>
 
