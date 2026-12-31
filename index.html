@@ -12,7 +12,7 @@
     <div class="max-w-5xl mx-auto px-4 py-4 flex flex-wrap items-center justify-between gap-3">
       <div>
         <h1 class="text-xl font-bold tracking-wide">Mr. J FULL SERVICE</h1>
-        <p class="text-xs text-slate-300">Transporte Colegial &amp; Privado • Panamá • Matrículas: 8BC-2780 / 8BC-1226</p>
+        <p class="text-xs text-slate-300">Transporte Colegial &amp; Privado • Panamá • Matrícula: 8BC-2780</p>
       </div>
       <div class="flex items-center gap-2">
         <a href="https://wa.me/50762025031?text=Hola%20Mr.%20J%20FULL%20SERVICE,%20tengo%20una%20consulta%20sobre%20mi%20portal."
@@ -81,7 +81,7 @@
           <p><strong>11. Anulación:</strong> Este contrato se anulará por cambios de residencia, de colegio, mala conducta del estudiante, morosidad o incomodidad provocada dentro del bus.</p>
           <p><strong>12. Seguro del transporte:</strong> B/. 15.00 anual.</p>
           <p><strong>13. Observaciones:</strong> Seguro anual B/. 15.00.</p>
-          <p class="pt-2 border-t border-slate-200"><strong>Contratistas registrados:</strong> Franklin Quirós (Cédula 8-744-1268) • Elvin Batista (Cédula 8-706-1462) • Teléfonos: 6202-5031 / 3979495.</p>
+          <p class="pt-2 border-t border-slate-200"><strong>Contratista registrado:</strong> Franklin Quirós (Cédula 8-744-1268) • Teléfonos: 6202-5031 / 3979495.</p>
         </div>
 
         <div id="signBox" class="flex flex-wrap gap-2 items-center">
@@ -118,7 +118,12 @@
 
     <section id="adminSection" class="hidden space-y-6">
       <div class="bg-white rounded-2xl shadow p-5">
-        <h2 class="text-xl font-bold text-slate-900 mb-1">Panel de Administración — Mr. J FULL SERVICE</h2>
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-1">
+          <h2 class="text-xl font-bold text-slate-900">Panel de Administración — Mr. J FULL SERVICE</h2>
+          <button id="lockAdminBtn" class="text-xs bg-slate-200 hover:bg-slate-300 text-slate-800 font-semibold px-3 py-1.5 rounded-lg">
+            Bloquear panel
+          </button>
+        </div>
         <p class="text-xs text-slate-500 mb-4">Administra códigos de estudiantes y aprueba pagos. Los cambios se guardan en este navegador.</p>
         <div class="grid grid-cols-1 sm:grid-cols-4 gap-2">
           <input id="newCode" type="text" placeholder="Código (ej: MRJ-102)" class="border rounded-lg px-3 py-2 text-sm uppercase" />
@@ -137,6 +142,7 @@
 
   <script>
     const WHATSAPP_NUMBER = "50762025031";
+    const ADMIN_PIN = "2026";
     const MONTHS = ["Marzo","Abril","Mayo","Junio","Julio","Agosto","Septiembre","Octubre","Noviembre","Diciembre"];
 
     const defaultData = {
@@ -173,6 +179,19 @@
     const clientSection = document.getElementById("clientSection");
     const adminSection = document.getElementById("adminSection");
     const toggleAdminBtn = document.getElementById("toggleAdminBtn");
+    const lockAdminBtn = document.getElementById("lockAdminBtn");
+
+    function exitAdminView() {
+      isAdmin = false;
+      adminSection.classList.add("hidden");
+      toggleAdminBtn.textContent = "Vista Administrador";
+      if (currentCode) {
+        clientSection.classList.remove("hidden");
+        renderClient();
+      } else {
+        loginSection.classList.remove("hidden");
+      }
+    }
 
     function renderClient() {
       const s = db[currentCode];
@@ -320,24 +339,24 @@
     };
 
     toggleAdminBtn.onclick = () => {
-      isAdmin = !isAdmin;
       if (isAdmin) {
-        loginSection.classList.add("hidden");
-        clientSection.classList.add("hidden");
-        adminSection.classList.remove("hidden");
-        toggleAdminBtn.textContent = "Volver a Vista Cliente";
-        renderAdmin();
-      } else {
-        adminSection.classList.add("hidden");
-        toggleAdminBtn.textContent = "Vista Administrador";
-        if (currentCode) {
-          clientSection.classList.remove("hidden");
-          renderClient();
-        } else {
-          loginSection.classList.remove("hidden");
-        }
+        exitAdminView();
+        return;
       }
+      const pin = prompt("Ingresa el PIN de administrador:");
+      if (pin !== ADMIN_PIN) {
+        if (pin !== null) alert("PIN incorrecto.");
+        return;
+      }
+      isAdmin = true;
+      loginSection.classList.add("hidden");
+      clientSection.classList.add("hidden");
+      adminSection.classList.remove("hidden");
+      toggleAdminBtn.textContent = "Volver a Vista Cliente";
+      renderAdmin();
     };
+
+    lockAdminBtn.onclick = exitAdminView;
   </script>
 </body>
 </html>
