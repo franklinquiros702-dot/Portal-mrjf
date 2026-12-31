@@ -3752,11 +3752,20 @@
               <span class="text-xs font-bold bg-slate-100 px-2 py-0.5 rounded">${s.code}</span>
               <span class="font-bold text-slate-900 ml-1">${s.student}</span>
               <span class="text-xs text-slate-500 ml-1">(${s.parent}) — B/. ${s.fee}/mes</span>
+              ${s.address ? `<div class="text-xs text-slate-500 mt-0.5">Dirección: ${s.address}</div>` : ''}
             </div>
-            <div class="flex items-center gap-2">
+            <div class="flex flex-wrap items-center gap-2">
+              <button onclick="editStudent('${s.code}')"
+                class="text-xs px-2.5 py-1 rounded border font-semibold bg-blue-50 border-blue-300 text-blue-900 hover:bg-blue-100">
+                Editar datos
+              </button>
               <button onclick="toggleInsurance('${s.code}')"
                 class="text-xs px-2.5 py-1 rounded border font-semibold ${s.insurancePaid ? 'bg-green-100 border-green-300 text-green-900' : 'bg-amber-100 border-amber-300 text-amber-900'}">
                 Seguro B/. 15: ${s.insurancePaid ? 'Pagado' : 'Pendiente'}
+              </button>
+              <button onclick="deleteStudent('${s.code}')"
+                class="text-xs px-2.5 py-1 rounded border font-semibold bg-red-50 border-red-300 text-red-700 hover:bg-red-100">
+                Eliminar
               </button>
               <span class="text-xs font-semibold ${s.signed ? 'text-green-700' : 'text-amber-700'}">
                 ${s.signed ? 'Contrato firmado' : 'Sin firmar'}
@@ -3781,6 +3790,38 @@
         container.appendChild(card);
       });
     }
+
+    window.editStudent = function(code) {
+      const s = db[code];
+      const newName = prompt(`Nombre del estudiante (${s.code}):`, s.student);
+      if (newName === null) return;
+      const newAddress = prompt(`Dirección de ${newName.trim() || s.student}:`, s.address || "");
+      if (newAddress === null) return;
+      const newFeeInput = prompt(`Mensualidad (B/.) de ${newName.trim() || s.student}:`, s.fee);
+      if (newFeeInput === null) return;
+      const newFee = Number(newFeeInput.trim());
+      if (isNaN(newFee) || newFee < 0) {
+        alert("Por favor ingresa un monto numérico válido.");
+        return;
+      }
+      s.student = newName.trim() || s.student;
+      s.address = newAddress.trim();
+      s.fee = newFee;
+      saveDB();
+      renderAdmin();
+      if (currentCode === code) renderClient();
+    };
+
+    window.deleteStudent = function(code) {
+      const s = db[code];
+      if (!s) return;
+      const confirmed = confirm(`¿Estás seguro de que deseas eliminar a ${s.student} (${s.code})? Esta acción no se puede deshacer.`);
+      if (!confirmed) return;
+      delete db[code];
+      if (currentCode === code) currentCode = null;
+      saveDB();
+      renderAdmin();
+    };
 
     window.toggleInsurance = function(code) {
       db[code].insurancePaid = !db[code].insurancePaid;
