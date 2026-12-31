@@ -53,7 +53,11 @@
         <div>
           <span class="text-xs font-semibold bg-slate-100 text-slate-600 px-2 py-1 rounded" id="cCode"></span>
           <h2 class="text-xl font-bold text-slate-900 mt-1" id="cStudent"></h2>
-          <p class="text-sm text-slate-500">Acudiente: <span id="cParent" class="font-medium text-slate-700"></span> • Mensualidad: <span id="cFee" class="font-bold text-slate-900"></span></p>
+          <p class="text-sm text-slate-500">
+            Acudiente: <span id="cParent" class="font-medium text-slate-700"></span> •
+            Mensualidad: <span id="cFee" class="font-bold text-slate-900"></span> •
+            Seguro anual: <span id="cInsurance" class="font-bold"></span>
+          </p>
         </div>
         <button id="logoutBtn" class="text-xs text-red-600 hover:underline font-semibold">Cerrar sesión</button>
       </div>
@@ -68,8 +72,8 @@
           <p class="font-bold text-slate-900 uppercase">Condiciones del Contrato de Transporte</p>
           <p><strong>Nota:</strong> Favor leer al dorso las condiciones del contrato, firmar y devolver. El transporte NO posee reserva económica que permita brindar un servicio a crédito. De no realizar el pago en 10 días, se suspenderá el servicio de transporte hasta que se ponga al día.</p>
           <p><strong>1. Anualidad y cuotas:</strong> El contratante se compromete a pagar la anualidad del contrato en abonos/cuotas acordadas. Todo estudiante, viaje o no en diciembre, tiene el compromiso de cancelarlo.</p>
-          <p><strong>2. Inicio, pagos y recargo:</strong> Al inicio del contrato se debe pagar el mes de marzo más el mes de diciembre. Las cuotas deben pagarse los tres (3) primeros días del mes por adelantado. Se suspenderá el servicio con una cuota atrasada y se cobrará un recargo de B/. 15.00.</p>
-          <p><strong>3. Seguro del estudiante:</strong> El contratante pagará la suma de B/. 15.00 en seguro del estudiante al momento de firmar este contrato.</p>
+          <p><strong>2. Inicio, pagos y recargo:</strong> Al inicio del contrato se debe pagar el mes de marzo más el mes de diciembre. Las cuotas deben pagarse dentro de los primeros cinco (5) días del mes por adelantado. Vencido ese plazo se aplicará un recargo de B/. 15.00 y podrá suspenderse el servicio.</p>
+          <p><strong>3. Seguro del estudiante:</strong> El contratante pagará la suma de B/. 15.00 en seguro anual del estudiante al momento de firmar este contrato.</p>
           <p><strong>4. Puntualidad y accesos:</strong> El estudiante debe estar listo 10 minutos antes de la hora acordada; de no ser así, el transporte seguirá su ruta para no perjudicar al resto del estudiantado. El transporte no entrará a calles de difícil acceso.</p>
           <p><strong>5. Días de servicio:</strong> El transporte se compromete a llevar y/o traer diariamente de lunes a viernes al alumno a su colegio durante el período escolar, exceptuando días nacionales, feriados y días de asueto del colegio.</p>
           <p><strong>6. Ausencias y obligaciones anuales:</strong> Si por motivos personales del alumno, enfermedad, huelgas o paro en el colegio u otra causa ajena al transporte o al transportista, el acudiente se compromete a cancelar las cuotas en su totalidad, incluyendo vacaciones de medio año, diciembre o el último mes de escuela.</p>
@@ -96,15 +100,21 @@
 
       <div class="bg-white rounded-2xl shadow p-5">
         <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
-          <h3 class="text-lg font-bold text-slate-900">Estado de Cuenta (Marzo – Diciembre)</h3>
-          <span class="text-xs text-slate-500">Reporta tu pago y notifícalo al 6202-5031</span>
+          <div>
+            <h3 class="text-lg font-bold text-slate-900">Estado de Cuenta (Marzo – Diciembre)</h3>
+            <p class="text-xs text-slate-500">Pago puntual: primeros 5 días del mes. Recargo por mora: B/. 15.00 • Seguro anual: B/. 15.00.</p>
+          </div>
+          <button id="reportInsuranceBtn"
+                  class="bg-amber-500 hover:bg-amber-400 text-slate-900 font-bold text-xs px-3 py-2 rounded-lg transition">
+            Reportar Seguro (B/. 15.00)
+          </button>
         </div>
         <div class="overflow-x-auto">
           <table class="w-full text-sm text-left border-collapse">
             <thead>
               <tr class="border-b border-slate-200 text-xs uppercase text-slate-500">
                 <th class="py-2 pr-3">Mes</th>
-                <th class="py-2 pr-3">Monto</th>
+                <th class="py-2 pr-3">Total a pagar</th>
                 <th class="py-2 pr-3">Estado</th>
                 <th class="py-2 pr-3">Referencia</th>
                 <th class="py-2">Acción</th>
@@ -124,7 +134,7 @@
             Bloquear panel
           </button>
         </div>
-        <p class="text-xs text-slate-500 mb-4">Administra códigos de estudiantes y aprueba pagos. Los cambios se guardan en este navegador.</p>
+        <p class="text-xs text-slate-500 mb-4">Administra códigos, seguro anual (B/. 15), recargo por mora (+B/. 15) y pagos.</p>
         <div class="grid grid-cols-1 sm:grid-cols-4 gap-2">
           <input id="newCode" type="text" placeholder="Código (ej: MRJ-102)" class="border rounded-lg px-3 py-2 text-sm uppercase" />
           <input id="newStudent" type="text" placeholder="Nombre del estudiante" class="border rounded-lg px-3 py-2 text-sm" />
@@ -143,6 +153,8 @@
   <script>
     const WHATSAPP_NUMBER = "50762025031";
     const ADMIN_PIN = "2026";
+    const INSURANCE_FEE = 15;
+    const LATE_FEE = 15;
     const MONTHS = ["Marzo","Abril","Mayo","Junio","Julio","Agosto","Septiembre","Octubre","Noviembre","Diciembre"];
 
     const defaultData = {
@@ -151,12 +163,15 @@
         student: "Estudiante Demo",
         parent: "Acudiente Demo",
         fee: 65,
+        insurancePaid: false,
+        insuranceRef: "",
         signed: false,
         signedBy: "",
         signedDate: "",
         payments: MONTHS.map((m, i) => ({
           month: m,
           status: i < 2 ? "Pagado" : "Pendiente",
+          lateFee: false,
           ref: i < 2 ? "YAPPY-00" + (i + 1) : ""
         }))
       }
@@ -173,6 +188,10 @@
     function openWhatsApp(text) {
       const url = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(text)}`;
       window.open(url, "_blank");
+    }
+
+    function getMonthTotal(student, payment) {
+      return student.fee + (payment.lateFee ? LATE_FEE : 0);
     }
 
     const loginSection = document.getElementById("loginSection");
@@ -201,6 +220,17 @@
       document.getElementById("cParent").textContent = s.parent;
       document.getElementById("cFee").textContent = `B/. ${s.fee}.00`;
 
+      const insEl = document.getElementById("cInsurance");
+      insEl.textContent = s.insurancePaid ? `Pagado (B/. ${INSURANCE_FEE}.00)` : `Pendiente (B/. ${INSURANCE_FEE}.00)`;
+      insEl.className = s.insurancePaid ? "font-bold text-green-700" : "font-bold text-amber-700";
+
+      const insBtn = document.getElementById("reportInsuranceBtn");
+      insBtn.textContent = s.insurancePaid ? "Seguro Pagado ✓" : `Reportar Seguro (B/. ${INSURANCE_FEE}.00)`;
+      insBtn.disabled = !!s.insurancePaid;
+      insBtn.className = s.insurancePaid
+        ? "bg-green-100 text-green-800 font-bold text-xs px-3 py-2 rounded-lg cursor-default"
+        : "bg-amber-500 hover:bg-amber-400 text-slate-900 font-bold text-xs px-3 py-2 rounded-lg transition";
+
       const badge = document.getElementById("contractBadge");
       const signBox = document.getElementById("signBox");
       if (s.signed) {
@@ -216,14 +246,16 @@
       const tbody = document.getElementById("paymentsBody");
       tbody.innerHTML = "";
       s.payments.forEach((p, idx) => {
+        const total = getMonthTotal(s, p);
         const statusClass =
           p.status === "Pagado" ? "bg-green-100 text-green-800" :
           p.status === "En revisión" ? "bg-blue-100 text-blue-800" :
           "bg-amber-100 text-amber-800";
+        const lateTag = p.lateFee ? ` <span class="text-[11px] text-red-700 font-semibold">(incl. B/. ${LATE_FEE} recargo)</span>` : "";
         const tr = document.createElement("tr");
         tr.innerHTML = `
           <td class="py-2.5 pr-3 font-medium">${p.month}</td>
-          <td class="py-2.5 pr-3">B/. ${s.fee}.00</td>
+          <td class="py-2.5 pr-3">B/. ${total}.00${lateTag}</td>
           <td class="py-2.5 pr-3"><span class="text-xs font-semibold px-2 py-0.5 rounded-full ${statusClass}">${p.status}</span></td>
           <td class="py-2.5 pr-3 text-xs text-slate-500">${p.ref || "—"}</td>
           <td class="py-2.5">
@@ -234,16 +266,27 @@
       });
     }
 
+    document.getElementById("reportInsuranceBtn").onclick = () => {
+      const s = db[currentCode];
+      if (!s || s.insurancePaid) return;
+      const ref = prompt("Ingresa el # de referencia o comprobante del seguro anual (B/. 15.00):");
+      if (!ref) return;
+      s.insuranceRef = ref.trim();
+      saveDB();
+      openWhatsApp(`Hola Mr. J FULL SERVICE, reporto el pago del SEGURO ANUAL del estudiante ${s.student} (${s.code}).\nMonto: B/. ${INSURANCE_FEE}.00\nReferencia: ${s.insuranceRef}`);
+    };
+
     window.reportPayment = function(idx) {
       const s = db[currentCode];
       const p = s.payments[idx];
-      const ref = prompt(`Ingresa el # de referencia o comprobante (Yappy / ACH / Efectivo) para ${p.month}:`);
+      const total = getMonthTotal(s, p);
+      const ref = prompt(`Ingresa el # de referencia (Yappy / ACH / Efectivo) para ${p.month} (Total: B/. ${total}.00):`);
       if (!ref) return;
       p.status = "En revisión";
       p.ref = ref.trim();
       saveDB();
       renderClient();
-      openWhatsApp(`Hola Mr. J FULL SERVICE, reporto pago del estudiante ${s.student} (${s.code}).\nMes: ${p.month}\nMonto: B/. ${s.fee}.00\nReferencia: ${p.ref}`);
+      openWhatsApp(`Hola Mr. J FULL SERVICE, reporto pago del estudiante ${s.student} (${s.code}).\nMes: ${p.month}\nRecargo mora: ${p.lateFee ? `B/. ${LATE_FEE}.00` : "No"}\nTotal: B/. ${total}.00\nReferencia: ${p.ref}`);
     };
 
     document.getElementById("signBtn").onclick = () => {
@@ -255,7 +298,7 @@
       s.signedDate = new Date().toLocaleDateString("es-PA");
       saveDB();
       renderClient();
-      openWhatsApp(`Hola Mr. J FULL SERVICE, acabo de firmar el contrato de transporte colegial.\nEstudiante: ${s.student} (${s.code})\nFirmado por: ${s.signedBy}\nFecha: ${s.signedDate}`);
+      openWhatsApp(`Hola Mr. J FULL SERVICE, acabo de firmar el contrato de transporte colegial (incluye cláusula de seguro anual B/. 15.00 y recargo B/. 15.00 tras el día 5).\nEstudiante: ${s.student} (${s.code})\nFirmado por: ${s.signedBy}\nFecha: ${s.signedDate}`);
     };
 
     document.getElementById("loginBtn").onclick = () => {
@@ -290,22 +333,34 @@
         const card = document.createElement("div");
         card.className = "bg-white rounded-2xl shadow p-4";
         card.innerHTML = `
-          <div class="flex flex-wrap justify-between items-center mb-2">
+          <div class="flex flex-wrap justify-between items-center gap-2 mb-2">
             <div>
               <span class="text-xs font-bold bg-slate-100 px-2 py-0.5 rounded">${s.code}</span>
               <span class="font-bold text-slate-900 ml-1">${s.student}</span>
               <span class="text-xs text-slate-500 ml-1">(${s.parent}) — B/. ${s.fee}/mes</span>
             </div>
-            <span class="text-xs font-semibold ${s.signed ? 'text-green-700' : 'text-amber-700'}">
-              ${s.signed ? 'Contrato firmado' : 'Sin firmar'}
-            </span>
+            <div class="flex items-center gap-2">
+              <button onclick="toggleInsurance('${s.code}')"
+                class="text-xs px-2.5 py-1 rounded border font-semibold ${s.insurancePaid ? 'bg-green-100 border-green-300 text-green-900' : 'bg-amber-100 border-amber-300 text-amber-900'}">
+                Seguro B/. 15: ${s.insurancePaid ? 'Pagado' : 'Pendiente'}
+              </button>
+              <span class="text-xs font-semibold ${s.signed ? 'text-green-700' : 'text-amber-700'}">
+                ${s.signed ? 'Contrato firmado' : 'Sin firmar'}
+              </span>
+            </div>
           </div>
           <div class="flex flex-wrap gap-1.5 mt-2">
             ${s.payments.map((p, i) => `
-              <button onclick="togglePaid('${s.code}', ${i})"
-                class="text-[11px] px-2 py-1 rounded border ${p.status === 'Pagado' ? 'bg-green-100 border-green-300 text-green-900 font-semibold' : p.status === 'En revisión' ? 'bg-blue-100 border-blue-300 text-blue-900 font-semibold' : 'bg-slate-50 border-slate-200 text-slate-600'}">
-                ${p.month}: ${p.status}
-              </button>
+              <div class="inline-flex items-center gap-1 border rounded px-1.5 py-1 bg-slate-50">
+                <button onclick="togglePaid('${s.code}', ${i})"
+                  class="text-[11px] px-1.5 py-0.5 rounded ${p.status === 'Pagado' ? 'bg-green-100 text-green-900 font-semibold' : p.status === 'En revisión' ? 'bg-blue-100 text-blue-900 font-semibold' : 'text-slate-700'}">
+                  ${p.month}: ${p.status}
+                </button>
+                <button onclick="toggleLateFee('${s.code}', ${i})" title="Alternar recargo B/. 15"
+                  class="text-[10px] px-1.5 py-0.5 rounded border ${p.lateFee ? 'bg-red-100 border-red-300 text-red-800 font-bold' : 'bg-white border-slate-200 text-slate-500'}">
+                  ${p.lateFee ? '+$15 mora' : 'sin mora'}
+                </button>
+              </div>
             `).join("")}
           </div>
         `;
@@ -313,9 +368,22 @@
       });
     }
 
+    window.toggleInsurance = function(code) {
+      db[code].insurancePaid = !db[code].insurancePaid;
+      saveDB();
+      renderAdmin();
+    };
+
     window.togglePaid = function(code, idx) {
       const p = db[code].payments[idx];
       p.status = p.status === "Pagado" ? "Pendiente" : "Pagado";
+      saveDB();
+      renderAdmin();
+    };
+
+    window.toggleLateFee = function(code, idx) {
+      const p = db[code].payments[idx];
+      p.lateFee = !p.lateFee;
       saveDB();
       renderAdmin();
     };
@@ -327,8 +395,9 @@
       const fee = Number(document.getElementById("newFee").value) || 65;
       if (!code || !student || !parent) return alert("Completa código, estudiante y acudiente.");
       db[code] = {
-        code, student, parent, fee, signed: false, signedBy: "", signedDate: "",
-        payments: MONTHS.map(m => ({ month: m, status: "Pendiente", ref: "" }))
+        code, student, parent, fee, insurancePaid: false, insuranceRef: "",
+        signed: false, signedBy: "", signedDate: "",
+        payments: MONTHS.map(m => ({ month: m, status: "Pendiente", lateFee: false, ref: "" }))
       };
       saveDB();
       renderAdmin();
